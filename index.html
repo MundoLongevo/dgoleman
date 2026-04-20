@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa IE — Goleman</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0F172A;color:#F8FAFC;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1E293B,#0F172A);padding:16px 28px;border-bottom:1px solid #1E3A5F;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.h-title{font-size:1.1rem;font-weight:700;color:#F8FAFC;letter-spacing:-0.02em}
+.h-sub{font-size:0.72rem;color:#64748B;margin-top:3px}
+.h-sub em{color:#94A3B8}
+.prog-wrap{text-align:right}
+.prog-label{font-size:0.7rem;color:#64748B;margin-bottom:5px}
+.prog-label span{color:#94A3B8;font-weight:600}
+.prog-bar{width:180px;height:5px;background:#1E293B;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#3B82F6,#8B5CF6);border-radius:99px;transition:width .5s ease;width:0%}
+
+/* MAIN */
+main{flex:1;display:grid;grid-template-columns:1fr 168px 1fr;gap:16px;padding:20px 24px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:14px}
+.hub-col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+
+/* HUB */
+.hub-circle{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#1E3A5F,#0D1B3E);border:2px solid rgba(99,102,241,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:pulse 3s ease infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.3),0 0 30px rgba(99,102,241,.15)}50%{box-shadow:0 0 0 10px rgba(99,102,241,0),0 0 30px rgba(99,102,241,.15)}}
+.hub-emoji{font-size:2.2rem;line-height:1;margin-bottom:4px}
+.hub-text{font-size:0.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;line-height:1.4}
+.dim-tags{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.dim-bar{width:2px;height:20px;background:rgba(148,163,184,.2);border-radius:2px}
+.dim-tag{font-size:0.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:99px;white-space:nowrap;width:100%;text-align:center}
+.dim-p{color:#93C5FD;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3)}
+.dim-s{color:#6EE7B7;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3)}
+
+/* DOMAIN CARD */
+.domain-card{background:#1E293B;border-radius:14px;padding:18px;border:1.5px solid #1E3A5F;transition:border-color .25s,box-shadow .25s;flex:1}
+.domain-card:hover{border-color:var(--c);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.d-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.d-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:var(--cbg);flex-shrink:0}
+.d-name{font-size:.88rem;font-weight:700;color:var(--c);line-height:1.2}
+.d-dim{font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#475569;margin-top:1px}
+.d-desc{font-size:.68rem;color:#475569;font-style:italic;line-height:1.5;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #1E3A5F}
+.comp-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.comp-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;cursor:pointer;border:1px solid transparent;transition:all .18s}
+.comp-item:hover{background:rgba(255,255,255,.04);border-color:var(--c)}
+.comp-item.visited .comp-dot{background:var(--c)}
+.comp-item.active{background:var(--cbg);border-color:var(--c)}
+.comp-dot{width:7px;height:7px;border-radius:50%;border:2px solid var(--c);flex-shrink:0;transition:background .2s}
+.comp-name{font-size:.76rem;color:#CBD5E1;line-height:1.3}
+
+/* DETAIL OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .28s}
+.overlay.on{opacity:1;pointer-events:all}
+.panel{background:#1E293B;border-radius:22px 22px 0 0;border-top:3px solid var(--pc,#3B82F6);padding:28px 28px 32px;width:100%;max-width:860px;margin:0 auto;transform:translateY(100%);transition:transform .38s cubic-bezier(.34,1.56,.64,1);max-height:62vh;overflow-y:auto;position:relative}
+.overlay.on .panel{transform:translateY(0)}
+.p-close{position:absolute;top:18px;right:22px;background:#334155;border:none;color:#94A3B8;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.p-close:hover{background:#475569;color:#F8FAFC}
+.p-tag{display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:10px;border:1px solid var(--pc);color:var(--pc);background:var(--pcbg)}
+.p-title{font-size:1.3rem;font-weight:700;color:#F8FAFC;margin-bottom:18px;line-height:1.2}
+.p-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.p-grid{grid-template-columns:1fr}}
+.p-section{background:#0F172A;border-radius:11px;padding:15px}
+.p-section.reflex{border-left:3px solid #8B5CF6}
+.p-label{font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748B;margin-bottom:7px}
+.p-section.reflex .p-label{color:#A78BFA}
+.p-text{font-size:.78rem;color:#CBD5E1;line-height:1.65}
+.p-section.reflex .p-text{color:#DDD6FE;font-style:italic}
+
+/* footer note */
+.footer-note{text-align:center;padding:10px;font-size:.62rem;color:#334155}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="h-title">🧠 Mapa das Competências de Inteligência Emocional</div>
+    <div class="h-sub">Daniel Goleman, Boyatzis &amp; McKee · <em>Primal Leadership</em> (2002) &nbsp;|&nbsp; IBMEC-DF · Pós-Graduação IE &amp; Autogestão</div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label">Exploradas: <span id="pc">0</span> / 18 competências</div>
+    <div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
+  </div>
+</header>
+
+<main>
+  <!-- COLUNA ESQUERDA (PESSOAL) -->
+  <div class="col">
+    <div class="domain-card" style="--c:#3B82F6;--cbg:rgba(59,130,246,.1)">
+      <div class="d-head">
+        <div class="d-icon">🔍</div>
+        <div><div class="d-name">Autoconsciência</div><div class="d-dim">Dimensão Pessoal</div></div>
+      </div>
+      <div class="d-desc">"Conhecer os próprios estados internos, preferências, recursos e intuições."</div>
+      <ul class="comp-list" id="l-a"></ul>
+    </div>
+    <div class="domain-card" style="--c:#F59E0B;--cbg:rgba(245,158,11,.1)">
+      <div class="d-head">
+        <div class="d-icon">⚙️</div>
+        <div><div class="d-name">Autogestão</div><div class="d-dim">Dimensão Pessoal</div></div>
+      </div>
+      <div class="d-desc">"Gerir os próprios estados internos, impulsos e recursos."</div>
+      <ul class="comp-list" id="l-b"></ul>
+    </div>
+  </div>
+
+  <!-- HUB CENTRAL -->
+  <div class="hub-col">
+    <div class="dim-tags">
+      <div class="dim-tag dim-p">← Pessoal</div>
+      <div class="dim-bar"></div>
+    </div>
+    <div class="hub-circle">
+      <div class="hub-emoji">🧠</div>
+      <div class="hub-text">Inteligência<br>Emocional</div>
+    </div>
+    <div class="dim-tags">
+      <div class="dim-bar"></div>
+      <div class="dim-tag dim-s">Social →</div>
+    </div>
+  </div>
+
+  <!-- COLUNA DIREITA (SOCIAL) -->
+  <div class="col">
+    <div class="domain-card" style="--c:#10B981;--cbg:rgba(16,185,129,.1)">
+      <div class="d-head">
+        <div class="d-icon">👁️</div>
+        <div><div class="d-name">Consciência Social</div><div class="d-dim">Dimensão Social</div></div>
+      </div>
+      <div class="d-desc">"Perceber e compreender as emoções, necessidades e preocupações dos outros."</div>
+      <ul class="comp-list" id="l-c"></ul>
+    </div>
+    <div class="domain-card" style="--c:#8B5CF6;--cbg:rgba(139,92,246,.1)">
+      <div class="d-head">
+        <div class="d-icon">🤝</div>
+        <div><div class="d-name">Gestão de Relacionamentos</div><div class="d-dim">Dimensão Social</div></div>
+      </div>
+      <div class="d-desc">"Influenciar, inspirar, desenvolver; gerir conflitos e promover colaboração."</div>
+      <ul class="comp-list" id="l-d"></ul>
+    </div>
+  </div>
+</main>
+
+<div class="footer-note">Clique em qualquer competência para explorar definição, exemplo prático e pergunta reflexiva · ESC para fechar</div>
+
+<!-- PAINEL DE DETALHE -->
+<div class="overlay" id="ov" onclick="closeEv(event)">
+  <div class="panel" id="pn">
+    <button class="p-close" onclick="close_()">✕</button>
+    <div class="p-tag" id="ptag"></div>
+    <div class="p-title" id="ptitle"></div>
+    <div class="p-grid">
+      <div class="p-section">
+        <div class="p-label">📖 Definição</div>
+        <div class="p-text" id="pdef"></div>
+      </div>
+      <div class="p-section">
+        <div class="p-label">💼 Exemplo prático</div>
+        <div class="p-text" id="pex"></div>
+      </div>
+      <div class="p-section reflex">
+        <div class="p-label">💭 Pergunta reflexiva</div>
+        <div class="p-text" id="pref"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const D = {
+  a:{name:"Autoconsciência",color:"#3B82F6",bg:"rgba(59,130,246,.1)",list:"l-a",comps:[
+    {n:"Autoconsciência emocional",d:"Reconhecer as próprias emoções e seus efeitos no comportamento e desempenho.",e:"Um líder percebe que está irritado antes de entrar em uma reunião importante e decide pausar e respirar antes de falar.",r:"Quais emoções você tem mais dificuldade de identificar em si mesmo no ambiente de trabalho?"},
+    {n:"Autoavaliação precisa",d:"Conhecer os próprios pontos fortes e limitações com clareza e honestidade.",e:"Um gestor busca feedback genuíno de sua equipe sobre seu estilo de liderança, sem se defender das críticas.",r:"Você costuma pedir feedback sobre si mesmo? Como você reage quando ele é desafiador?"},
+    {n:"Autoconfiança",d:"Senso robusto do próprio valor e das próprias capacidades.",e:"Apresentar uma ideia inovadora em reunião de diretoria mesmo sem unanimidade prévia do grupo.",r:"Em que situações sua autoconfiança fica mais abalada? O que a fortalece?"}
+  ]},
+  b:{name:"Autogestão",color:"#F59E0B",bg:"rgba(245,158,11,.1)",list:"l-b",comps:[
+    {n:"Autocontrole emocional",d:"Manter emoções e impulsos perturbadores sob controle.",e:"Manter a calma durante uma crítica pública severa, respondendo com serenidade ao invés de reatividade.",r:"Qual emoção você tem mais dificuldade de controlar em situações de pressão?"},
+    {n:"Transparência",d:"Manter integridade e agir em consonância com os próprios valores mesmo sob pressão.",e:"Admitir um erro de decisão para a equipe e compartilhar o aprendizado sem defesas.",r:"Há momentos em que você age de forma diferente do que acredita? O que te leva a isso?"},
+    {n:"Adaptabilidade",d:"Flexibilidade para lidar com mudanças, desafios e incertezas.",e:"Redesenhar um projeto rapidamente quando o contexto muda, sem paralisar a equipe.",r:"Como você reage internamente diante de mudanças não planejadas?"},
+    {n:"Orientação para realização",d:"Motivação para melhorar o desempenho e atingir um padrão de excelência.",e:"Estabelecer metas desafiadoras para si mesmo e buscar formas criativas de superá-las.",r:"O que te move quando o resultado esperado parece distante ou incerto?"},
+    {n:"Iniciativa",d:"Disposição para agir proativamente e aproveitar oportunidades.",e:"Propor uma solução antes de ser solicitado, antecipando necessidades do grupo.",r:"Com que frequência você age por iniciativa própria sem esperar permissão ou convite?"},
+    {n:"Otimismo",d:"Persistência em buscar objetivos apesar de obstáculos e retrocessos.",e:"Diante de um projeto rejeitado, transformar o aprendizado em novo e melhor plano de ação.",r:"Como você mantém esperança e energia quando o caminho está difícil?"}
+  ]},
+  c:{name:"Consciência Social",color:"#10B981",bg:"rgba(16,185,129,.1)",list:"l-c",comps:[
+    {n:"Empatia",d:"Sentir as emoções dos outros e compreender suas perspectivas com genuíno interesse.",e:"Notar que um colaborador está desengajado e iniciar uma conversa de cuidado antes de cobrar resultados.",r:"Quando foi a última vez que você se colocou de verdade no lugar de alguém com quem discordava?"},
+    {n:"Consciência organizacional",d:"Ler as correntes emocionais e de poder de um grupo ou organização.",e:"Identificar os influenciadores informais antes de lançar uma mudança cultural.",r:"Você conhece bem o 'clima emocional' da sua organização ou equipe?"},
+    {n:"Orientação para servir",d:"Antecipar, reconhecer e atender às necessidades dos clientes ou colaboradores.",e:"Perguntar o que o cliente realmente precisa antes de apresentar uma solução pronta.",r:"Para quem você serve no seu trabalho? Você conhece genuinamente o que eles precisam?"}
+  ]},
+  d:{name:"Gestão de Relacionamentos",color:"#8B5CF6",bg:"rgba(139,92,246,.1)",list:"l-d",comps:[
+    {n:"Liderança inspiradora",d:"Inspirar e guiar indivíduos e grupos com uma visão que ressoa emocionalmente.",e:"Conectar o trabalho cotidiano da equipe a um propósito maior que faz sentido para as pessoas.",r:"Qual é o propósito que você comunica — ou poderia comunicar melhor — para sua equipe?"},
+    {n:"Influência",d:"Usar táticas eficazes de persuasão para conquistar apoio genuíno.",e:"Adaptar a linguagem e os argumentos ao perfil emocional de cada interlocutor-chave.",r:"Como você adapta sua comunicação quando precisa convencer alguém resistente?"},
+    {n:"Desenvolvimento dos outros",d:"Desenvolver as capacidades dos outros por meio de feedback e orientação.",e:"Oferecer feedback construtivo que ativa o potencial do colaborador em vez de desanimá-lo.",r:"Que tipo de feedback você oferece mais facilmente — positivo ou corretivo? O que isso revela?"},
+    {n:"Catalisador de mudanças",d:"Iniciar, gerir e liderar mudanças de forma eficaz.",e:"Criar senso de urgência emocional que mobiliza a equipe em torno de uma transformação necessária.",r:"Você costuma ser quem inicia mudanças ou quem aguarda que elas aconteçam?"},
+    {n:"Gestão de conflitos",d:"Negociar e resolver desacordos e tensões de forma construtiva.",e:"Transformar uma disputa entre áreas em colaboração ao revelar os interesses comuns.",r:"Qual é sua tendência diante de conflitos: confrontar, evitar ou mediar? Com que resultado?"},
+    {n:"Trabalho em equipe e colaboração",d:"Trabalhar com outros em direção a objetivos compartilhados, criando sinergia.",e:"Criar ambiente de segurança psicológica onde todos se sentem seguros para contribuir.",r:"Em que momentos você genuinamente privilegia o resultado do grupo acima do seu próprio?"}
+  ]}
+};
+
+const visited=new Set();
+let activeEl=null;
+
+function build(){
+  Object.entries(D).forEach(([k,dom])=>{
+    const ul=document.getElementById(dom.list);
+    dom.comps.forEach((c,i)=>{
+      const li=document.createElement('li');
+      li.className='comp-item';
+      li.id=`ci-${k}-${i}`;
+      li.style.cssText=`--c:${dom.color};--cbg:${dom.bg}`;
+      li.innerHTML=`<span class="comp-dot"></span><span class="comp-name">${c.n}</span>`;
+      li.onclick=()=>open_(k,i,c,dom);
+      ul.appendChild(li);
+    });
+  });
+}
+
+function open_(k,i,c,dom){
+  const id=`ci-${k}-${i}`;
+  const el=document.getElementById(id);
+  if(activeEl){activeEl.classList.remove('active');}
+  el.classList.add('active','visited');
+  activeEl=el;
+  visited.add(id);
+  updProg();
+
+  const pn=document.getElementById('pn');
+  pn.style.cssText=`--pc:${dom.color};--pcbg:${dom.bg}`;
+  const tag=document.getElementById('ptag');
+  tag.textContent=dom.name;
+  tag.style.color=dom.color;
+  tag.style.borderColor=dom.color;
+  tag.style.background=dom.bg;
+  document.getElementById('ptitle').textContent=c.n;
+  document.getElementById('pdef').textContent=c.d;
+  document.getElementById('pex').textContent=c.e;
+  document.getElementById('pref').textContent=c.r;
+  document.getElementById('ov').classList.add('on');
+}
+
+function closeEv(e){if(e.target===document.getElementById('ov'))close_();}
+function close_(){
+  document.getElementById('ov').classList.remove('on');
+  if(activeEl){activeEl.classList.remove('active');activeEl=null;}
+}
+
+function updProg(){
+  const n=visited.size;
+  document.getElementById('pc').textContent=n;
+  document.getElementById('pf').style.width=(n/18*100)+'%';
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close_();});
+build();
+</script>
+</body>
+</html>
